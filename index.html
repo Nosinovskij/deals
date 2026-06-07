@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перенаправление...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f7f9fa;
+            color: #555;
+        }
+        .loader-container {
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid rgba(0,0,0,.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #e60023; /* Фирменный красный цвет Pinterest */
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader-container">
+        <div class="spinner"></div>
+        <p id="status-text">Переход на страницу товара...</p>
+    </div>
+
+    <script>
+        (function() {
+            // Получаем параметры из URL (?to=BASE64_URL)
+            const urlParams = new URLSearchParams(window.location.search);
+            const encodedUrl = urlParams.get('to');
+
+            if (encodedUrl) {
+                try {
+                    // Декодируем из Base64
+                    const decodedUrl = atob(encodedUrl);
+                    
+                    // Проверяем, что это действительно валидный URL
+                    if (decodedUrl.startsWith('http://') || decodedUrl.startsWith('https://')) {
+                        // Выполняем редирект без сохранения истории переходов (чтобы кнопка Назад работала корректно)
+                        window.location.replace(decodedUrl);
+                    } else {
+                        document.getElementById('status-text').innerText = 'Ошибка: неверный формат ссылки.';
+                    }
+                } catch (e) {
+                    document.getElementById('status-text').innerText = 'Ошибка при декодировании ссылки.';
+                }
+            } else {
+                document.getElementById('status-text').innerText = 'Добро пожаловать. Ссылка отсутствует.';
+            }
+        })();
+    </script>
+</body>
+</html>
